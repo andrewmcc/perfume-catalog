@@ -14,7 +14,7 @@ export function FilterSheet({ options, filters, onChange, onClose }: { options: 
     onChange({ ...filters, [k]: cur.includes(v) ? cur.filter((x) => x !== v) : [...cur, v] });
   };
   const groups = (Object.keys(FILTER_TITLES) as FilterKey[])
-    .map((k) => ({ k, values: k === 'set' ? options.set.map((s) => ({ v: s.id, l: s.name })) : options[k].map((v) => ({ v, l: filterValueLabel(k, v) })) }))
+    .map((k) => ({ k, values: k === 'set' || k === 'place' ? options[k].map((s) => ({ v: s.id, l: s.name })) : options[k].map((v) => ({ v, l: filterValueLabel(k, v) })) }))
     .filter((g) => g.values.length > 0);
   return (
     <Sheet

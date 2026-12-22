@@ -1,7 +1,8 @@
 import { formatAvg } from '../diary/summary.js';
 import type { Weight } from './pyramid.js';
+import type { StoragePlace } from './storage.js';
 
-export type CollectionItem = { id: string; format: string; size_ml: number | null; status: string; setId: string | null; setName: string | null; wishReason?: string | null; notes?: string | null };
+export type CollectionItem = { id: string; format: string; size_ml: number | null; status: string; setId: string | null; setName: string | null; wishReason?: string | null; notes?: string | null; place?: StoragePlace | null };
 
 /** One perfume in the collection list, with its items (grouped). */
 export type CollectionRow = {

@@ -27,6 +27,18 @@ describe('parseCollectionUrl', () => {
   });
 });
 
+describe('location', () => {
+  const id = '11111111-2222-4333-8444-555555555555';
+  it('reads a unit or "none" from the URL and ignores anything else', () => {
+    expect(parseCollectionUrl({ place: id }).filters).toEqual({ place: [id] });
+    expect(parseCollectionUrl({ place: ['none', 'attic'] }).filters).toEqual({ place: ['none'] });
+  });
+  it('counts only the items kept there', () => {
+    const r = { items: [{ format: 'sample', status: 'owned', setId: null, place: { id, name: 'Folio 1', slot: 1 } }, { format: 'full', status: 'owned', setId: null, place: null }] } as unknown as CollectionRow;
+    expect(shownItemCount([r], { place: [id] })).toBe(1);
+  });
+});
+
 describe('collectionHref', () => {
   it('builds the bottles link', () => {
     expect(collectionHref({ format: [...BOTTLE_FORMATS] })).toBe('/collection?format=full&format=travel&format=decant');

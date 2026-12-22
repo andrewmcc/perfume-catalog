@@ -21,7 +21,7 @@ export async function loadCollection(supabase: Client, { thumbs = true }: { thum
   const [{ data: items, error }, { data: sets, error: sErr }, { data: wears, error: wErr }] = await Promise.all([
     supabase
       .from('items')
-      .select('id, perfume_id, format, size_ml, status, set_id, wish_reason, notes, overrides, updated_at, created_at, perfumes(*), sets(id, name), item_photos(storage_path, thumb_path, position)')
+      .select('id, perfume_id, format, size_ml, status, set_id, wish_reason, notes, overrides, updated_at, created_at, perfumes(*), sets(id, name), storage_slot, storage_units(id, name), item_photos(storage_path, thumb_path, position)')
       .order('created_at', { ascending: true }),
     supabase.from('sets').select('id, house, name, created_at').order('created_at', { ascending: true }),
     supabase.from('wears').select('id, perfume_id, worn_on, rating'),
@@ -57,7 +57,7 @@ export async function loadCollection(supabase: Client, { thumbs = true }: { thum
       notes,
       weight: pyramidWeight({ notes_top: notes.top, notes_heart: notes.heart, notes_base: notes.base }),
       thumb: thumbPath ? (url.get(thumbPath) ?? null) : null,
-      items: group.map((i) => ({ id: i.id, format: i.format, size_ml: i.size_ml, status: i.status, setId: i.set_id, setName: i.sets?.name ?? null, wishReason: i.wish_reason, notes: i.notes })),
+      items: group.map((i) => ({ id: i.id, format: i.format, size_ml: i.size_ml, status: i.status, setId: i.set_id, setName: i.sets?.name ?? null, wishReason: i.wish_reason, notes: i.notes, place: i.storage_units ? { ...i.storage_units, slot: i.storage_slot } : null })),
       wear: (({ count, avgRating, lastWorn }) => ({ count, avgRating, lastWorn }))(worn.get(perfumeId) ?? NO_WEARS),
     });
   }

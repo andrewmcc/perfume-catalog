@@ -3,8 +3,11 @@ import { connection } from 'next/server';
 import { Suspense } from 'react';
 import { DeleteAccount } from '@/components/settings/delete-account';
 import { LocationForm } from '@/components/settings/location-form';
+import { StorageUnits } from '@/components/settings/storage-units';
 import { WeatherAttribution } from '@/components/today/attribution';
 import { Button } from '@/components/ui/button';
+import { byUnitName } from '@perfume/core';
+import { getCurrentCollectionId } from '@/lib/collections/current';
 import { createServerClient } from '@/lib/supabase/server';
 import { LoadingFlacon } from '@/components/ui/loading-flacon';
 
@@ -15,6 +18,17 @@ async function Location() {
   const supabase = await createServerClient();
   const { data } = await supabase.from('collection_settings').select('place, lat').maybeSingle();
   return <LocationForm place={data?.lat != null ? (data.place === 'Your location' ? 'your location' : (data.place ?? 'your location')) : null} />;
+}
+
+async function Storage() {
+  await connection();
+  const supabase = await createServerClient();
+  const collectionId = await getCurrentCollectionId(supabase);
+  if (!collectionId) return null;
+  const { data, error } = await supabase.from('storage_units').select('id, name, kind, capacity, items(count)').eq('collection_id', collectionId);
+  if (error) throw error;
+  const units = data.map(({ items, ...u }) => ({ ...u, used: items[0]?.count ?? 0 })).sort(byUnitName);
+  return <StorageUnits units={units} collectionId={collectionId} />;
 }
 
 async function AccountEmail() {
@@ -34,6 +48,14 @@ export default function Page() {
         </h2>
         <Suspense fallback={<LoadingFlacon size="sm" label="Finding your weather…" />}>
           <Location />
+        </Suspense>
+      </section>
+      <section aria-labelledby="storage-h" className="label-card mt-4 p-4">
+        <h2 id="storage-h" className="mb-3 font-display text-lg italic">
+          Storage
+        </h2>
+        <Suspense fallback={<LoadingFlacon size="sm" label="Opening the folios…" />}>
+          <Storage />
         </Suspense>
       </section>
       <section className="label-card mt-4 p-4">

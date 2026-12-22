@@ -43,6 +43,7 @@ export function PickCard({
                 <ModelReason reasons={reasons} id={c.perfumeId} fallback={rule} />
               </Suspense>
             </p>
+            {pick.place && <p className="mt-0.5 text-[13px] text-muted">In {pick.place}</p>}
           </div>
         </Link>
         <ScentPyramid weight={c.weight} size={30} />

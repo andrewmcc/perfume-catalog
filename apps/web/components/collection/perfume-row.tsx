@@ -2,12 +2,12 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import type { CollectionItem, CollectionRow } from '@perfume/core';
+import { placeText, type CollectionItem, type CollectionRow } from '@perfume/core';
 import { ScentPyramid } from '@/components/brand/pyramid';
 import { label } from './labels';
 import { NoPhoto } from '@/components/ui/no-photo';
 
-const itemLine = (i: CollectionItem) => [label(i.format), i.size_ml && `${i.size_ml} ml`, i.setName && `from ${i.setName}`].filter(Boolean).join(' · ');
+const itemLine = (i: CollectionItem) => [label(i.format), i.size_ml && `${i.size_ml} ml`, i.setName && `from ${i.setName}`, i.place && placeText(i.place)].filter(Boolean).join(' · ');
 
 /** One perfume: thumbnail, house in small capitals, name in Bodoni, the pyramid; items listed when there are several. */
 export function PerfumeRow({ row, items, line }: { row: CollectionRow; items: CollectionItem[]; line?: string }) {
