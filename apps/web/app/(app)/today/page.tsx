@@ -36,8 +36,8 @@ async function Picks({ searchParams }: { searchParams: Promise<Record<string, st
       </>
     );
 
-  // Signed thumbnail URLs change per request: keep them out of the cached call's arguments.
-  const plain = t.picks.map(({ thumb: _thumb, ...p }) => p);
+  // Signed thumbnail URLs change per request, and a sample can move: keep them out of the cached call's arguments.
+  const plain = t.picks.map(({ thumb: _thumb, place: _place, ...p }) => p);
   const reasons = modelReasons(plain, t.ctx, t.weather?.conditions || null);
 
   const key = todayKey(t.ctx);

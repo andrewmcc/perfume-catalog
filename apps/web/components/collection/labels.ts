@@ -19,6 +19,7 @@ export const FILTER_TITLES = {
   house: 'House',
   format: 'Format',
   set: 'Set',
+  place: 'Kept in',
   rating: 'Rating',
   worn: 'Worn',
 } as const;

@@ -1,4 +1,4 @@
-import { FAMILIES, RATING_OPTIONS, SEASONS, WORN_OPTIONS, type CollectionRow, type Filters } from '@perfume/core';
+import { FAMILIES, NO_PLACE, RATING_OPTIONS, SEASONS, WORN_OPTIONS, inPlaces, type CollectionRow, type Filters } from '@perfume/core';
 
 export type CollectionView = 'owned' | 'sets' | 'wishlist' | 'tried';
 type Params = Record<string, string | string[] | undefined>;
@@ -12,6 +12,8 @@ const all = (v: string | string[] | undefined) => (v == null ? [] : Array.isArra
 const one = (v: string | string[] | undefined) => all(v)[0];
 const known = (v: string | string[] | undefined, allowed: readonly string[]) => all(v).filter((x) => allowed.includes(x));
 
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+
 /** View and filters seeded from the URL, e.g. /collection?format=sample from Stats. Unknown values are ignored. */
 export function parseCollectionUrl(sp: Params): { view: CollectionView; filters: Filters } {
   const filters: Filters = {};
@@ -20,11 +22,13 @@ export function parseCollectionUrl(sp: Params): { view: CollectionView; filters:
   const format = known(sp.format, FORMATS);
   const family = known(sp.family, FAMILIES);
   const season = known(sp.season, SEASONS);
+  const place = all(sp.place).filter((x) => x === NO_PLACE || UUID.test(x));
   if (worn.length) filters.worn = worn;
   if (rating.length) filters.rating = rating;
   if (format.length) filters.format = format;
   if (family.length) filters.family = family;
   if (season.length) filters.season = season;
+  if (place.length) filters.place = place;
   const v = one(sp.view);
   return { view: v && VIEWS.includes(v as CollectionView) ? (v as CollectionView) : 'owned', filters };
 }
@@ -38,10 +42,11 @@ export function collectionHref(filters: Filters, view: CollectionView = 'owned')
   return s ? `/collection?${s}` : '/collection';
 }
 
-/** Items in the shown rows; under a format filter, only items of those formats (so "Bottles" matches its Stats tile). */
+/** Items in the shown rows; under a format or location filter, only the items that match it (so "Bottles" matches its Stats tile). */
 export function shownItemCount(rows: CollectionRow[], filters: Filters): number {
   const formats = filters.format?.length ? filters.format : null;
-  return rows.reduce((n, r) => n + (formats ? r.items.filter((i) => formats.includes(i.format)).length : r.items.length), 0);
+  const places = filters.place?.length ? filters.place : null;
+  return rows.reduce((n, r) => n + r.items.filter((i) => (!formats || formats.includes(i.format)) && (!places || inPlaces(i, places))).length, 0);
 }
 
 const n = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`;

@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
+import { placeText, type StorageUnit } from '@perfume/core';
 import type { ItemDetail } from '@/lib/collection/perfume';
 import { ConfirmButton } from './confirm-button';
 import { ItemEditForm, type ItemPatch } from './item-edit-form';
@@ -13,14 +14,17 @@ const money = (n: number) => `£${n.toFixed(2).replace(/\.00$/, '')}`;
 /** One bottle, sample or decant of this perfume, with its own details and actions. */
 export function ItemCard({
   item,
+  units,
   busy,
   onSave,
   onStatus,
   onDelete,
 }: {
   item: ItemDetail;
+  units: StorageUnit[];
   busy: boolean;
-  onSave: (p: ItemPatch) => Promise<void>;
+  /** Resolves to whether it saved; the form stays open when it didn't. */
+  onSave: (p: ItemPatch) => Promise<boolean>;
   onStatus: (s: 'owned' | 'gone' | 'wishlist') => void;
   onDelete: () => void;
 }) {
@@ -47,6 +51,7 @@ export function ItemCard({
               </Link>
             </p>
           )}
+          {item.place && <p className="text-ink">In {placeText(item.place)}</p>}
           {bought && <p className="text-muted">{bought}</p>}
           {item.batch_code && <p className="text-muted">Batch {item.batch_code}</p>}
           {item.wish_reason && <p className="text-muted italic">{item.wish_reason}</p>}
@@ -54,7 +59,7 @@ export function ItemCard({
         </div>
       </div>
       {editing ? (
-        <ItemEditForm item={item} busy={busy} onCancel={() => setEditing(false)} onSave={(p) => void onSave(p).then(() => setEditing(false))} />
+        <ItemEditForm item={item} units={units} busy={busy} onCancel={() => setEditing(false)} onSave={(p) => void onSave(p).then((saved) => saved && setEditing(false))} />
       ) : (
         <div className="mt-2 flex flex-wrap items-center gap-x-5">
           <button onClick={() => setEditing(true)} disabled={busy} className="min-h-11 px-1 text-sm text-oxblood underline underline-offset-4">

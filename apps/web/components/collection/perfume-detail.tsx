@@ -49,8 +49,10 @@ export function PerfumeDetail({ detail, pairs }: { detail: Detail; pairs?: React
     try {
       await fn();
       router.refresh();
+      return true;
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
+      return false;
     } finally {
       setBusy(false);
     }
@@ -73,7 +75,12 @@ export function PerfumeDetail({ detail, pairs }: { detail: Detail; pairs?: React
       }
       setEditing(false);
     });
-  const saveItem = (id: string, p: ItemPatch) => run(async () => check(await supabase.from('items').update(p).eq('id', id)));
+  const saveItem = (id: string, p: ItemPatch) =>
+    run(async () => {
+      const res = await supabase.from('items').update(p).eq('id', id);
+      if (res.error?.code === '23505') throw new Error('Something else is already in that slot. Choose another.');
+      check(res);
+    });
   const setStatus = (id: string, status: 'owned' | 'gone' | 'wishlist') => run(async () => check(await supabase.from('items').update({ status }).eq('id', id)));
   const remove = (id: string) =>
     run(async () => {
@@ -212,7 +219,7 @@ export function PerfumeDetail({ detail, pairs }: { detail: Detail; pairs?: React
       )}
       <ul className="mt-3 flex flex-col gap-3">
         {detail.items.map((item) => (
-          <ItemCard key={item.id} item={item} busy={busy} onSave={(p) => saveItem(item.id, p)} onStatus={(st) => setStatus(item.id, st)} onDelete={() => remove(item.id)} />
+          <ItemCard key={item.id} item={item} units={detail.storageUnits} busy={busy} onSave={(p) => saveItem(item.id, p)} onStatus={(st) => setStatus(item.id, st)} onDelete={() => remove(item.id)} />
         ))}
       </ul>
     </article>

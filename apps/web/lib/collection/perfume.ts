@@ -1,5 +1,5 @@
 import 'server-only';
-import { NO_WEARS, effectivePerfume, pyramidWeight, wearSummary, type FactField, type PerfumeFacts, type Source, type Weight, type WearStats } from '@perfume/core';
+import { NO_WEARS, byUnitName, effectivePerfume, pyramidWeight, wearSummary, type FactField, type PerfumeFacts, type Source, type StoragePlace, type StorageUnit, type Weight, type WearStats } from '@perfume/core';
 import type { createServerClient } from '@perfume/supabase';
 import { latestOverrides } from './load';
 import { signDisplay } from '@/lib/photos/variants';
@@ -22,6 +22,7 @@ export type ItemDetail = {
   setId: string | null;
   setName: string | null;
   photo: string | null;
+  place: StoragePlace | null;
 };
 
 export type PerfumeDetail = {
@@ -39,6 +40,8 @@ export type PerfumeDetail = {
   notes: WearNote[];
   /** The item "Wear today" logs against; null when nothing of it is owned. */
   wearItemId: string | null;
+  /** The collection's folios and boxes, to choose a place from. */
+  storageUnits: StorageUnit[];
 };
 
 /** A perfume with this collection's items of it; null if not visible or the collection has no item of it. */
@@ -47,13 +50,15 @@ export async function loadPerfume(supabase: Client, perfumeId: string): Promise<
   if (!p) return null;
   const { data: items, error } = await supabase
     .from('items')
-    .select('*, sets(id, name), item_photos(storage_path, thumb_path, position)')
+    .select('*, sets(id, name), storage_units(id, name), item_photos(storage_path, thumb_path, position)')
     .eq('perfume_id', perfumeId)
     .order('created_at', { ascending: true });
   if (error) throw error;
   if (!items.length) return null;
   const { data: wears, error: wErr } = await supabase.from('wears').select('id, worn_on, rating, notes, time_of_day, created_at').eq('perfume_id', perfumeId);
   if (wErr) throw wErr;
+  const { data: units, error: uErr } = await supabase.from('storage_units').select('id, name, kind, capacity').eq('collection_id', items[0]!.collection_id);
+  if (uErr) throw uErr;
 
   const firstPhoto = (i: (typeof items)[number]) => [...i.item_photos].sort((a, b) => a.position - b.position)[0]?.storage_path ?? null;
   // ~1024 px previews: the hero is full width, the item tiles small; neither needs the original.
@@ -76,6 +81,7 @@ export async function loadPerfume(supabase: Client, perfumeId: string): Promise<
     wear: wearSummary(wears.map((w) => ({ id: w.id, perfumeId, wornOn: w.worn_on, rating: w.rating }))).get(perfumeId) ?? NO_WEARS,
     notes: notesOf(wears),
     wearItemId: wearItemFor(items),
+    storageUnits: units.sort(byUnitName),
     items: items.map((i) => {
       const path = firstPhoto(i);
       return {
@@ -93,6 +99,7 @@ export async function loadPerfume(supabase: Client, perfumeId: string): Promise<
         setId: i.set_id,
         setName: i.sets?.name ?? null,
         photo: path ? (url.get(path) ?? null) : null,
+        place: i.storage_units ? { ...i.storage_units, slot: i.storage_slot } : null,
       };
     }),
   };

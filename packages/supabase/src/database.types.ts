@@ -161,6 +161,8 @@ export type Database = {
           set_id: string | null
           size_ml: number | null
           status: string
+          storage_slot: number | null
+          storage_unit_id: string | null
           updated_at: string
           wish_reason: string | null
         }
@@ -180,6 +182,8 @@ export type Database = {
           set_id?: string | null
           size_ml?: number | null
           status?: string
+          storage_slot?: number | null
+          storage_unit_id?: string | null
           updated_at?: string
           wish_reason?: string | null
         }
@@ -199,6 +203,8 @@ export type Database = {
           set_id?: string | null
           size_ml?: number | null
           status?: string
+          storage_slot?: number | null
+          storage_unit_id?: string | null
           updated_at?: string
           wish_reason?: string | null
         }
@@ -222,6 +228,13 @@ export type Database = {
             columns: ["collection_id", "set_id"]
             isOneToOne: false
             referencedRelation: "sets"
+            referencedColumns: ["collection_id", "id"]
+          },
+          {
+            foreignKeyName: "items_storage_unit_same_collection_fkey"
+            columns: ["collection_id", "storage_unit_id"]
+            isOneToOne: false
+            referencedRelation: "storage_units"
             referencedColumns: ["collection_id", "id"]
           },
         ]
@@ -473,6 +486,41 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "sets_collection_id_fkey"
+            columns: ["collection_id"]
+            isOneToOne: false
+            referencedRelation: "collections"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      storage_units: {
+        Row: {
+          capacity: number | null
+          collection_id: string
+          created_at: string
+          id: string
+          kind: string
+          name: string
+        }
+        Insert: {
+          capacity?: number | null
+          collection_id: string
+          created_at?: string
+          id?: string
+          kind: string
+          name: string
+        }
+        Update: {
+          capacity?: number | null
+          collection_id?: string
+          created_at?: string
+          id?: string
+          kind?: string
+          name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "storage_units_collection_id_fkey"
             columns: ["collection_id"]
             isOneToOne: false
             referencedRelation: "collections"

@@ -1,5 +1,5 @@
 import 'server-only';
-import { OCCASIONS, headline, londonNow, pickToday, type Candidate, type CollectionRow, type LondonNow, type Nudge, type Pick, type TodayContext } from '@perfume/core';
+import { OCCASIONS, headline, londonNow, pickToday, placeText, type Candidate, type CollectionRow, type LondonNow, type Nudge, type Pick, type TodayContext } from '@perfume/core';
 import type { createServerClient } from '@perfume/supabase';
 import { loadCollection } from '@/lib/collection/load';
 import { wearItemFor } from '@/lib/collection/wear-helpers';
@@ -9,7 +9,7 @@ import type { Weather } from '@/lib/weather/current';
 type Client = ReturnType<typeof createServerClient>;
 type Params = Record<string, string | string[] | undefined>;
 
-export type TodayPick = Pick & { thumb: string | null };
+export type TodayPick = Pick & { thumb: string | null; place: string | null };
 export type Today = {
   now: LondonNow;
   ctx: TodayContext;
@@ -72,11 +72,12 @@ export async function loadToday(supabase: Client, sp: Params, now: Date): Promis
   };
   const cands = candidatesOf(rows);
   const thumbs = new Map(rows.map((r) => [r.perfumeId, r.thumb]));
+  const places = new Map(rows.flatMap((r) => r.items.map((i) => [i.id, i.place ? placeText(i.place) : null] as const)));
   return {
     now: london,
     ctx,
     headline: headline(ctx),
-    picks: pickToday(cands, ctx).map((p) => ({ ...p, thumb: thumbs.get(p.candidate.perfumeId) ?? null })),
+    picks: pickToday(cands, ctx).map((p) => ({ ...p, thumb: thumbs.get(p.candidate.perfumeId) ?? null, place: places.get(p.candidate.itemId) ?? null })),
     weather,
     place: settings?.place ?? null,
     hasLocation,
