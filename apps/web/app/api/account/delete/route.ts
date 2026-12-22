@@ -1,5 +1,5 @@
 import { createServiceClient } from '@perfume/supabase';
-import { deleteAccount } from '@/lib/account/delete';
+import { deleteAccount, HasBooksError } from '@/lib/account/delete';
 import { isSameOrigin } from '@/lib/auth/confirm';
 import { createServerClient } from '@/lib/supabase/server';
 
@@ -21,6 +21,9 @@ export async function POST(request: Request) {
   try {
     await deleteAccount(createServiceClient(), userId);
   } catch (e) {
+    if (e instanceof HasBooksError) {
+      return Response.json({ error: 'Your collection still has books in the book catalogue. Remove them there first. Nothing has been deleted.' }, { status: 409 });
+    }
     console.error('delete account', e instanceof Error ? e.message : String(e));
     return Response.json({ error: 'Couldn’t finish deleting your account. Try again.' }, { status: 500 });
   }

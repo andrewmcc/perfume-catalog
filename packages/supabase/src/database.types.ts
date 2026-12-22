@@ -14,6 +14,128 @@ export type Database = {
   }
   public: {
     Tables: {
+      book_locations: {
+        Row: {
+          collection_id: string
+          created_at: string
+          id: string
+          kind: string
+          name: string
+          shelves: number | null
+        }
+        Insert: {
+          collection_id: string
+          created_at?: string
+          id?: string
+          kind: string
+          name: string
+          shelves?: number | null
+        }
+        Update: {
+          collection_id?: string
+          created_at?: string
+          id?: string
+          kind?: string
+          name?: string
+          shelves?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "book_locations_collection_id_fkey"
+            columns: ["collection_id"]
+            isOneToOne: false
+            referencedRelation: "collections"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      books: {
+        Row: {
+          authors: string[]
+          collection_id: string
+          copies: number
+          cover_url: string | null
+          created_at: string
+          genre: string | null
+          genre_source: string | null
+          id: string
+          isbn13: string | null
+          language: string | null
+          location_id: string | null
+          lookup_at: string | null
+          lookup_source: string | null
+          page_count: number | null
+          published_year: number | null
+          publisher: string | null
+          shelf: number | null
+          subjects: string[]
+          subtitle: string | null
+          title: string | null
+          updated_at: string
+        }
+        Insert: {
+          authors?: string[]
+          collection_id: string
+          copies?: number
+          cover_url?: string | null
+          created_at?: string
+          genre?: string | null
+          genre_source?: string | null
+          id?: string
+          isbn13?: string | null
+          language?: string | null
+          location_id?: string | null
+          lookup_at?: string | null
+          lookup_source?: string | null
+          page_count?: number | null
+          published_year?: number | null
+          publisher?: string | null
+          shelf?: number | null
+          subjects?: string[]
+          subtitle?: string | null
+          title?: string | null
+          updated_at?: string
+        }
+        Update: {
+          authors?: string[]
+          collection_id?: string
+          copies?: number
+          cover_url?: string | null
+          created_at?: string
+          genre?: string | null
+          genre_source?: string | null
+          id?: string
+          isbn13?: string | null
+          language?: string | null
+          location_id?: string | null
+          lookup_at?: string | null
+          lookup_source?: string | null
+          page_count?: number | null
+          published_year?: number | null
+          publisher?: string | null
+          shelf?: number | null
+          subjects?: string[]
+          subtitle?: string | null
+          title?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "books_collection_id_fkey"
+            columns: ["collection_id"]
+            isOneToOne: false
+            referencedRelation: "collections"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "books_location_same_collection_fkey"
+            columns: ["collection_id", "location_id"]
+            isOneToOne: false
+            referencedRelation: "book_locations"
+            referencedColumns: ["collection_id", "id"]
+          },
+        ]
+      }
       collection_members: {
         Row: {
           collection_id: string
