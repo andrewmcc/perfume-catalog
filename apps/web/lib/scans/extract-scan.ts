@@ -102,7 +102,7 @@ async function replacePendingResults(db: SupabaseClient<Database>, scanId: strin
     collection_id: collectionId,
     position,
     kind: r.kind,
-    read: r.read as unknown as Json,
+    read: r.read as unknown as NonNullable<Json>,
   }));
   if (!rows.length) return;
   const { error } = await db.from('scan_results').insert(rows);

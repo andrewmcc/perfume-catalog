@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.18"
+    PostgrestVersion: "17.1"
   }
   public: {
     Tables: {
@@ -23,6 +23,7 @@ export type Database = {
           name: string
           shelves: number | null
         }
+        ComputedFields: never
         Insert: {
           collection_id: string
           created_at?: string
@@ -73,6 +74,7 @@ export type Database = {
           title: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           authors?: string[]
           collection_id: string
@@ -143,6 +145,7 @@ export type Database = {
           role: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           collection_id: string
           created_at?: string
@@ -173,6 +176,7 @@ export type Database = {
           place: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           collection_id: string
           lat?: number | null
@@ -203,6 +207,7 @@ export type Database = {
           id: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -227,6 +232,7 @@ export type Database = {
           thumb_path: string | null
           width: number | null
         }
+        ComputedFields: never
         Insert: {
           collection_id: string
           created_at?: string
@@ -274,7 +280,7 @@ export type Database = {
           format: string
           id: string
           notes: string | null
-          overrides: Json
+          overrides: NonNullable<Json>
           perfume_id: string
           purchase_currency: string
           purchase_price: number | null
@@ -288,6 +294,7 @@ export type Database = {
           updated_at: string
           wish_reason: string | null
         }
+        ComputedFields: never
         Insert: {
           batch_code?: string | null
           collection_id: string
@@ -295,7 +302,7 @@ export type Database = {
           format?: string
           id?: string
           notes?: string | null
-          overrides?: Json
+          overrides?: NonNullable<Json>
           perfume_id: string
           purchase_currency?: string
           purchase_price?: number | null
@@ -316,7 +323,7 @@ export type Database = {
           format?: string
           id?: string
           notes?: string | null
-          overrides?: Json
+          overrides?: NonNullable<Json>
           perfume_id?: string
           purchase_currency?: string
           purchase_price?: number | null
@@ -386,11 +393,12 @@ export type Database = {
           release_year: number | null
           seasons: string[]
           sillage: string | null
-          sources: Json
+          sources: NonNullable<Json>
           subfamily: string | null
           times_of_day: string[]
           typical_price_per_ml: number | null
         }
+        ComputedFields: never
         Insert: {
           accords?: string[]
           collection_id?: string | null
@@ -404,7 +412,7 @@ export type Database = {
           house_type?: string | null
           id?: string
           longevity?: string | null
-          match_key?: string | null
+          match_key?: never
           name: string
           notes_base?: string[]
           notes_heart?: string[]
@@ -415,7 +423,7 @@ export type Database = {
           release_year?: number | null
           seasons?: string[]
           sillage?: string | null
-          sources?: Json
+          sources?: NonNullable<Json>
           subfamily?: string | null
           times_of_day?: string[]
           typical_price_per_ml?: number | null
@@ -433,7 +441,7 @@ export type Database = {
           house_type?: string | null
           id?: string
           longevity?: string | null
-          match_key?: string | null
+          match_key?: never
           name?: string
           notes_base?: string[]
           notes_heart?: string[]
@@ -444,7 +452,7 @@ export type Database = {
           release_year?: number | null
           seasons?: string[]
           sillage?: string | null
-          sources?: Json
+          sources?: NonNullable<Json>
           subfamily?: string | null
           times_of_day?: string[]
           typical_price_per_ml?: number | null
@@ -467,10 +475,11 @@ export type Database = {
           id: string
           kind: string
           position: number
-          read: Json
+          read: NonNullable<Json>
           scan_id: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           collection_id: string
           created_at?: string
@@ -478,7 +487,7 @@ export type Database = {
           id?: string
           kind: string
           position: number
-          read: Json
+          read: NonNullable<Json>
           scan_id: string
           status?: string
         }
@@ -489,7 +498,7 @@ export type Database = {
           id?: string
           kind?: string
           position?: number
-          read?: Json
+          read?: NonNullable<Json>
           scan_id?: string
           status?: string
         }
@@ -533,6 +542,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           attempts?: number
           collection_id: string
@@ -589,6 +599,7 @@ export type Database = {
           name: string | null
           notes: string | null
         }
+        ComputedFields: never
         Insert: {
           collection_id: string
           created_at?: string
@@ -624,6 +635,7 @@ export type Database = {
           kind: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           capacity?: number | null
           collection_id: string
@@ -664,6 +676,7 @@ export type Database = {
           updated_at: string
           worn_on: string
         }
+        ComputedFields: never
         Insert: {
           collection_id: string
           created_at?: string

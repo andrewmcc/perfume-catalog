@@ -1,7 +1,7 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@perfume/supabase';
-import { deleteAccount } from '../delete';
+import { deleteAccount, HasBooksError } from '../delete';
 
 type Db = SupabaseClient<Database>;
 const opts = { auth: { persistSession: false, autoRefreshToken: false } };
@@ -46,6 +46,8 @@ const fileExists = async (path: string) => {
 };
 
 afterAll(async () => {
+  // Books block the delete of their collection, so they go first.
+  for (const c of collections) await admin.from('books').delete().eq('collection_id', c);
   for (const c of collections) await admin.from('collections').delete().eq('id', c);
   await admin.from('perfumes').delete().eq('house', sharedHouse);
   for (const u of users) await admin.auth.admin.deleteUser(u).catch(() => {});
@@ -65,6 +67,21 @@ describe('deleteAccount', () => {
     expect(await fileExists(c.path)).toBe(false);
     expect(await fileExists(other.path)).toBe(true);
     expect((await admin.auth.admin.getUserById(u)).data.user).toBeNull();
+  });
+  it('is refused, with nothing removed, while the collection has books', async () => {
+    const u = await user();
+    const c = await collectionWith(u);
+    const outsider = await signedIn(await user());
+    const me = await signedIn(u);
+    expect((await me.from('books').insert({ collection_id: c.cid, title: 'Zztest' })).error).toBeNull();
+    expect((await me.from('books').select('title')).data).toEqual([{ title: 'Zztest' }]);
+    expect((await outsider.from('books').select('id').eq('collection_id', c.cid)).data).toEqual([]);
+    await expect(deleteAccount(as(admin), u)).rejects.toBeInstanceOf(HasBooksError);
+    // The database refuses too, for anything that skips the check above.
+    expect((await admin.from('collections').delete().eq('id', c.cid)).error?.code).toMatch(/^(23503|23001)$/);
+    expect(await exists('items', 'collection_id', c.cid)).toBe(true);
+    expect(await fileExists(c.path)).toBe(true);
+    expect((await admin.auth.admin.getUserById(u)).data.user).not.toBeNull();
   });
   it('with another member left, the collection and everything in it stay', async () => {
     const u = await user();
