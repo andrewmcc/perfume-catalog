@@ -4,20 +4,27 @@ import Link from 'next/link';
 import { useMemo, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { createBrowserClient } from '@perfume/supabase';
-import { STORAGE_KINDS, type StorageUnit } from '@perfume/core';
+import { MAX_COLUMNS, MAX_ROWS, STORAGE_KINDS, cellName, type StorageUnit } from '@perfume/core';
 import { ConfirmButton } from '@/components/collection/confirm-button';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
 import { collectionHref } from '@/lib/collection/url-filters';
 
 export type UnitWithCount = StorageUnit & { used: number };
-type Draft = { name: string; kind: string; capacity: string };
+type Draft = { name: string; kind: string; capacity: string; grid: boolean; columns: string; rows: string };
 
 const KIND_LABEL: Record<string, string> = { folio: 'Folio (numbered slots)', box: 'Box (dividers)', other: 'Somewhere else' };
 const link = 'min-h-11 px-1 text-sm text-oxblood underline underline-offset-4';
 
+/** Only a box has a grid; its capacity is then the number of cells. */
+const hasGrid = (d: Draft) => d.kind === 'box' && d.grid;
+
 function UnitForm({ unit, busy, onSave, onCancel }: { unit?: UnitWithCount; busy: boolean; onSave: (d: Draft) => void; onCancel: () => void }) {
-  const [d, setD] = useState<Draft>({ name: unit?.name ?? '', kind: unit?.kind ?? 'folio', capacity: unit?.capacity?.toString() ?? '' });
+  const [d, setD] = useState<Draft>({ name: unit?.name ?? '', kind: unit?.kind ?? 'folio', capacity: unit?.capacity?.toString() ?? '', grid: !!unit?.columns, columns: unit?.columns?.toString() ?? '', rows: unit?.rows?.toString() ?? '' });
+  const cells = Number(d.columns) * Number(d.rows);
+  const tooMany = cells > 1000;
+  // Positions are stored by grid width, so resizing a grid in use would move everything in it.
+  const gridLocked = !!unit?.used && !!unit.columns;
   function submit(e: FormEvent) {
     e.preventDefault();
     onSave(d);
@@ -41,9 +48,26 @@ function UnitForm({ unit, busy, onSave, onCancel }: { unit?: UnitWithCount; busy
         </select>
         {!!unit?.used && <span className="text-[13px]">Empty it first to change this.</span>}
       </label>
-      <Field label="Holds (optional)" type="number" inputMode="numeric" min={1} max={1000} step={1} value={d.capacity} onChange={(e) => setD({ ...d, capacity: e.target.value })} />
+      {d.kind === 'box' && (
+        <>
+          <label className="flex min-h-11 items-center gap-2 text-[15px] text-ink">
+            <input type="checkbox" checked={d.grid} disabled={gridLocked} onChange={(e) => setD({ ...d, grid: e.target.checked })} className="size-5 accent-oxblood" />
+            Grid positions, like C7
+          </label>
+          {d.grid && (
+            <div className="grid grid-cols-2 gap-3">
+              <Field label="Columns (letters)" type="number" inputMode="numeric" required min={1} max={MAX_COLUMNS} step={1} disabled={gridLocked} value={d.columns} onChange={(e) => setD({ ...d, columns: e.target.value })} />
+              <Field label="Rows (numbers)" type="number" inputMode="numeric" required min={1} max={MAX_ROWS} step={1} disabled={gridLocked} value={d.rows} onChange={(e) => setD({ ...d, rows: e.target.value })} />
+              <p className={`col-span-2 text-[13px] ${tooMany ? 'text-danger' : 'text-muted'}`}>
+                {gridLocked ? 'Empty it first to change the grid.' : tooMany ? 'A box can have up to 1000 positions.' : cells > 0 ? `${cells} positions, A1 to ${cellName(cells, Number(d.columns))}.` : 'A1 is the first column, first row.'}
+              </p>
+            </div>
+          )}
+        </>
+      )}
+      {!hasGrid(d) && <Field label="Holds (optional)" type="number" inputMode="numeric" min={1} max={1000} step={1} value={d.capacity} onChange={(e) => setD({ ...d, capacity: e.target.value })} />}
       <div className="flex gap-3">
-        <Button type="submit" disabled={busy || !d.name.trim()} className="flex-1">
+        <Button type="submit" disabled={busy || !d.name.trim() || (hasGrid(d) && tooMany)} className="flex-1">
           Save
         </Button>
         <Button type="button" variant="secondary" onClick={onCancel}>
@@ -77,7 +101,13 @@ export function StorageUnits({ units, collectionId }: { units: UnitWithCount[]; 
       setBusy(false);
     }
   }
-  const fields = (d: Draft) => ({ name: d.name.trim(), kind: d.kind, capacity: d.capacity ? Number(d.capacity) : null });
+  const fields = (d: Draft) => ({
+    name: d.name.trim(),
+    kind: d.kind,
+    ...(hasGrid(d)
+      ? { grid_columns: Number(d.columns), grid_rows: Number(d.rows), capacity: Number(d.columns) * Number(d.rows) }
+      : { grid_columns: null, grid_rows: null, capacity: d.capacity ? Number(d.capacity) : null }),
+  });
 
   return (
     <div>

@@ -25,7 +25,7 @@ async function Storage() {
   const supabase = await createServerClient();
   const collectionId = await getCurrentCollectionId(supabase);
   if (!collectionId) return null;
-  const { data, error } = await supabase.from('storage_units').select('id, name, kind, capacity, items(count)').eq('collection_id', collectionId);
+  const { data, error } = await supabase.from('storage_units').select('id, name, kind, capacity, columns:grid_columns, rows:grid_rows, items(count)').eq('collection_id', collectionId);
   if (error) throw error;
   const units = data.map(({ items, ...u }) => ({ ...u, used: items[0]?.count ?? 0 })).sort(byUnitName);
   return <StorageUnits units={units} collectionId={collectionId} />;

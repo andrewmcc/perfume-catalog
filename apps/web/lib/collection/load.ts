@@ -21,7 +21,7 @@ export async function loadCollection(supabase: Client, { thumbs = true }: { thum
   const [{ data: items, error }, { data: sets, error: sErr }, { data: wears, error: wErr }] = await Promise.all([
     supabase
       .from('items')
-      .select('id, perfume_id, format, size_ml, status, set_id, wish_reason, notes, overrides, updated_at, created_at, perfumes(*), sets(id, name), storage_slot, storage_units(id, name), item_photos(storage_path, thumb_path, position)')
+      .select('id, perfume_id, format, size_ml, status, set_id, wish_reason, notes, overrides, updated_at, created_at, perfumes(*), sets(id, name), storage_slot, storage_units(id, name, columns:grid_columns), item_photos(storage_path, thumb_path, position)')
       .order('created_at', { ascending: true }),
     supabase.from('sets').select('id, house, name, created_at').order('created_at', { ascending: true }),
     supabase.from('wears').select('id, perfume_id, worn_on, rating'),

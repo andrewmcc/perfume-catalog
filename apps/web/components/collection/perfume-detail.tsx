@@ -78,7 +78,7 @@ export function PerfumeDetail({ detail, pairs }: { detail: Detail; pairs?: React
   const saveItem = (id: string, p: ItemPatch) =>
     run(async () => {
       const res = await supabase.from('items').update(p).eq('id', id);
-      if (res.error?.code === '23505') throw new Error('Something else is already in that slot. Choose another.');
+      if (res.error?.code === '23505') throw new Error('Something else is already in that spot. Choose another.');
       check(res);
     });
   const setStatus = (id: string, status: 'owned' | 'gone' | 'wishlist') => run(async () => check(await supabase.from('items').update({ status }).eq('id', id)));

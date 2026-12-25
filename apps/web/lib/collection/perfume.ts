@@ -50,14 +50,14 @@ export async function loadPerfume(supabase: Client, perfumeId: string): Promise<
   if (!p) return null;
   const { data: items, error } = await supabase
     .from('items')
-    .select('*, sets(id, name), storage_units(id, name), item_photos(storage_path, thumb_path, position)')
+    .select('*, sets(id, name), storage_units(id, name, columns:grid_columns), item_photos(storage_path, thumb_path, position)')
     .eq('perfume_id', perfumeId)
     .order('created_at', { ascending: true });
   if (error) throw error;
   if (!items.length) return null;
   const { data: wears, error: wErr } = await supabase.from('wears').select('id, worn_on, rating, notes, time_of_day, created_at').eq('perfume_id', perfumeId);
   if (wErr) throw wErr;
-  const { data: units, error: uErr } = await supabase.from('storage_units').select('id, name, kind, capacity').eq('collection_id', items[0]!.collection_id);
+  const { data: units, error: uErr } = await supabase.from('storage_units').select('id, name, kind, capacity, columns:grid_columns, rows:grid_rows').eq('collection_id', items[0]!.collection_id);
   if (uErr) throw uErr;
 
   const firstPhoto = (i: (typeof items)[number]) => [...i.item_photos].sort((a, b) => a.position - b.position)[0]?.storage_path ?? null;

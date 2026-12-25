@@ -142,3 +142,9 @@ Running log of decisions for the perfume catalogue. Tags: **[user]** = user deci
 - The place shows on the perfume page, the Collection list and Today's picks, and is a filter ("Kept in"). "Not put away" means an owned loose sample with no place; samples in a set stay with their set. [user: samples only, not sets or full bottles]
 - The migration must be applied before the code is deployed: the collection and perfume queries read the new columns. [note]
 - Not done: suggested places by house, a bulk put-away mode, importing the old "Where: 2/1" notes. [plan]
+
+## 2026-12-25 — Grid positions in boxes (built, not deployed)
+- A box can have a grid (migration 00025): columns lettered A to Z, rows numbered, so a vial is at "C7". Optional per box; boxes without one work as before. [user asked]
+- A cell is stored in the existing `storage_slot`, counted along each row, so the one-item-per-slot index also covers cells. The capacity is columns × rows. [my call]
+- Settings won't change a grid while the box has anything in it: positions depend on the grid's width. A grid can be added to a box already in use. [my call]
+- The migration must be applied before the code is deployed; it also sets "Vial storage box 1" to 15 × 11. [note]

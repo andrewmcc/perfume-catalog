@@ -631,6 +631,8 @@ export type Database = {
           capacity: number | null
           collection_id: string
           created_at: string
+          grid_columns: number | null
+          grid_rows: number | null
           id: string
           kind: string
           name: string
@@ -640,6 +642,8 @@ export type Database = {
           capacity?: number | null
           collection_id: string
           created_at?: string
+          grid_columns?: number | null
+          grid_rows?: number | null
           id?: string
           kind: string
           name: string
@@ -648,6 +652,8 @@ export type Database = {
           capacity?: number | null
           collection_id?: string
           created_at?: string
+          grid_columns?: number | null
+          grid_rows?: number | null
           id?: string
           kind?: string
           name?: string
